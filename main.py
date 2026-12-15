@@ -173,6 +173,11 @@ def exit_reason(state, mint, tape, holding):
     fade_net, _, _, _ = window_stats(tape, state.slot, FADE_WINDOW)
     if fade_net < -FADE_NET and value <= cost * 105 // 100:
         return "flow faded"
+    # A creator dumping into our holding ends the thesis at once.
+    for t_slot, is_buy, sol, user, _pn, _pd in tape.trades:
+        if (not is_buy and user == tape.creator and sol >= SOL // 2
+                and state.slot - t_slot <= FADE_WINDOW):
+            return "creator selling"
     return None
 
 
